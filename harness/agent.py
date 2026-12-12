@@ -4,7 +4,6 @@ import json
 from harness.provider import chat
 from harness.tools import TOOLS, execute_tool
 
-
 def agent_loop(messages: list):
 
     while True:
