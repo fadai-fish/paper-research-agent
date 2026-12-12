@@ -1,0 +1,53 @@
+
+import json
+
+from harness.provider import chat
+from harness.tools import TOOLS, execute_tool
+
+
+def agent_loop(messages: list):
+
+    while True:
+
+        # 1. 调用模型
+        response = chat(messages, TOOLS)
+
+        # 2. 检查响应状态
+        if response.status != "completed":
+            raise RuntimeError(
+                f"Model response status: {response.status}"
+            )
+
+        # 3. 保存模型返回的所有 Items
+        messages.extend(response.output)
+
+        # 4. 提取工具调用请求
+        tool_calls = [
+            item for item in response.output
+            if item.type == "function_call"
+        ]
+
+        # 5. 没有工具调用，结束循环
+        if not tool_calls:
+            return response.output_text
+
+        # 6. 执行工具
+        for tool_call in tool_calls:
+
+            try:
+                arguments = json.loads(tool_call.arguments)
+
+                result = execute_tool(
+                    tool_call.name,
+                    arguments
+                )
+
+            except Exception as e:
+                result = f"Error: {e}"
+
+            # 7. 将工具执行结果加入历史
+            messages.append({
+                "type": "function_call_output",
+                "call_id": tool_call.call_id,
+                "output": str(result)
+            })
