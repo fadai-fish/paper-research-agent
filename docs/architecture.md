@@ -59,7 +59,7 @@ paper-research-agent/
 │       └── agent-loop.md
 ├── .env.example
 ├── .gitignore
-├── requirements.txt
+├── pyproject.toml
 └── README.md
 ```
 
@@ -67,6 +67,7 @@ paper-research-agent/
 
 | 文件 | 职责 | s01 源码参考 |
 |---|---|---|
+| pyproject.toml | 声明项目元数据、运行依赖和开发依赖 | requirements.txt、python-dotenv |
 | config.py | 读取 API Key、Base URL、Model ID、输出限制、超时 | load_dotenv、MODEL、SYSTEM |
 | harness/provider.py | 初始化客户端、完成单次模型调用 | Anthropic()、client.messages.create() |
 | harness/tools.py | 单个计算器 Schema 与执行函数 | TOOLS、run_bash() 的机制，不复制 Shell |
@@ -142,7 +143,7 @@ run_turn:
     预算耗尽或不可恢复失败：返回明确的停止状态
 ```
 
-V0.1 只需基础循环上限、API 超时和一个工具，V0.3 才构建完整 Budget/Policy/Hooks。每个已接受的工具请求均对应结果（含错误），禁止破坏消息顺序。CLI 只负责交互，不参与内部模型循环。
+V0.1 使用固定的 10 次模型调用上限，并提供 API 超时和一个工具；V0.3 再构建完整 Budget/Policy/Hooks。每个已接受的工具请求均对应结果（含错误），禁止破坏消息顺序。CLI 只负责交互，不参与内部模型循环。
 
 ### 4.3 工具注册与治理（H-03、H-04）
 

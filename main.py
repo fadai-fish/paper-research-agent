@@ -11,9 +11,17 @@ messages = [
 
 def main():
     while True:
-        user_input = input("User: ")
+        try:
+            user_input = input("User: ")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
 
-        if user_input == "exit":
+        command = user_input.strip().lower()
+        if not command:
+            continue
+
+        if command in {"q", "exit"}:
             break
 
         messages.append({

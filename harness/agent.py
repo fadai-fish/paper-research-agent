@@ -4,9 +4,12 @@ import json
 from harness.provider import chat
 from harness.tools import TOOLS, execute_tool
 
+MAX_MODEL_CALLS = 10
+
+
 def agent_loop(messages: list):
 
-    while True:
+    for _ in range(MAX_MODEL_CALLS):
 
         # 1. 调用模型
         response = chat(messages, TOOLS)
@@ -50,3 +53,5 @@ def agent_loop(messages: list):
                 "call_id": tool_call.call_id,
                 "output": str(result)
             })
+
+    return f"本轮已达到最大模型调用次数（{MAX_MODEL_CALLS}），未生成最终回答。"

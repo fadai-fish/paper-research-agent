@@ -28,11 +28,11 @@
 
 | 顺序 | 任务 | 文件 | 验收 |
 |---|---|---|---|
-| 1 | 初始化 Python 环境、依赖、Git 忽略规则，读取模型配置 | config.py、.env.example、requirements.txt、.gitignore | 缺少必要配置时给出明确提示；密钥不入库 |
+| 1 | 初始化 Python 环境、依赖、Git 忽略规则，读取模型配置 | pyproject.toml、config.py、.env.example、.gitignore | 缺少必要配置时给出明确提示；密钥不入库 |
 | 2 | 实现单次普通模型调用 | harness/provider.py | 能取得文本回答；API 错误可识别 |
 | 3 | 定义并实现一个加法计算器工具 | harness/tools.py | Schema 与实际参数对应，独立调用结果正确 |
 | 4 | 在模型调用中接入 Function Calling | harness/provider.py | 可识别工具名称、参数及调用 ID |
-| 5 | 将模型调用、工具执行和消息反馈连接成循环 | harness/agent.py | 普通问答、连续工具调用、错误反馈、正常结束及基础循环上限 |
+| 5 | 将模型调用、工具执行和消息反馈连接成循环 | harness/agent.py | 普通问答、连续工具调用、错误反馈、正常结束及最多 10 次模型调用的循环上限 |
 | 6 | 实现外层 CLI 多轮交互 | main.py | 历史保留、退出命令、能区分 REPL 与 Agent Loop |
 | 7 | 单元测试、一次真实 API 冒烟测试与复盘 | tests/test_agent.py、docs/learning/agent-loop.md | 模拟模型测试可离线运行；记录真实测试结果 |
 
