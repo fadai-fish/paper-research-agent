@@ -2,24 +2,24 @@
 import json
 
 from harness.provider import chat
-from harness.tools import TOOLS, execute_tool
-
+from harness.tool_registry import ToolRegistry
 MAX_MODEL_CALLS = 10
 
 
-def agent_loop(messages: list):
+def agent_loop(messages: list, registry: ToolRegistry):
 
     for _ in range(MAX_MODEL_CALLS):
 
         # 1. 调用模型
-        response = chat(messages, TOOLS)
+        response = chat(messages, registry.get_schemas())
 
         # 2. 检查响应状态
         if response.status != "completed":
             raise RuntimeError(
                 f"Model response status: {response.status}"
             )
-
+        #{"type": "function_call", "call_id": "call_abc123", "name": "calculator", "arguments": "{\"expr\": \"2 + 3\"}"}
+        #{"type": "function_call_output", "call_id": "call_abc123", "output": "{\"result\": 5}"}
         # 3. 保存模型返回的所有 Items
         messages.extend(response.output)
 
@@ -37,9 +37,9 @@ def agent_loop(messages: list):
         for tool_call in tool_calls:
 
             try:
-                arguments = json.loads(tool_call.arguments)
+                arguments = json.loads(tool_call.arguments)#OpenAI 接口把参数打包成 JSON 字符串
 
-                result = execute_tool(
+                result = registry.execute(
                     tool_call.name,
                     arguments
                 )

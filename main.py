@@ -1,6 +1,10 @@
 
 from harness.agent import agent_loop
+from harness.tool_registry import ToolRegistry
+from harness.tools import register_builtin_tools
 
+registry = ToolRegistry()
+register_builtin_tools(registry)
 messages = [
     {
         "role": "system",
@@ -29,7 +33,7 @@ def main():
             "content": user_input
         })
 
-        answer = agent_loop(messages)
+        answer = agent_loop(messages, registry)
 
         print(f"Agent: {answer}")
 
